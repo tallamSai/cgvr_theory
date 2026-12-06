@@ -1,0 +1,132 @@
+{
+  "browser": "158.0.8127.38",
+  "method": "requestAnimationFrame intervals during scripted playback; 2.4 s sample after each mode change; no vsync or resolution override",
+  "measurements": [
+    {
+      "label": "Single building, damage shader",
+      "mode": "orbit",
+      "lod": false,
+      "ghostCount": 0,
+      "fps": 60.00405432799523,
+      "meanMs": 16.665540540540515,
+      "frames": 148,
+      "elapsedWorkerMs": 26731.599999999627,
+      "dimensions": [
+        955,
+        571
+      ],
+      "pixelRatio": 1,
+      "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "estimatedGraphicsBytes": 648360,
+      "calls": 2,
+      "triangles": 3672,
+      "geometries": 3,
+      "textures": 0
+    },
+    {
+      "label": "30 ghosts + building",
+      "mode": "orbit",
+      "lod": false,
+      "ghostCount": 30,
+      "fps": 60.00162166545045,
+      "meanMs": 16.666216216216206,
+      "frames": 148,
+      "elapsedWorkerMs": 26731.599999999627,
+      "dimensions": [
+        955,
+        571
+      ],
+      "pixelRatio": 1,
+      "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "estimatedGraphicsBytes": 648360,
+      "calls": 3,
+      "triangles": 26712,
+      "geometries": 3,
+      "textures": 0
+    },
+    {
+      "label": "30 ghosts + simplified building",
+      "mode": "orbit",
+      "lod": true,
+      "ghostCount": 30,
+      "fps": 60.004054327995135,
+      "meanMs": 16.66554054054054,
+      "frames": 148,
+      "elapsedWorkerMs": 26731.599999999627,
+      "dimensions": [
+        955,
+        571
+      ],
+      "pixelRatio": 1,
+      "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "estimatedGraphicsBytes": 648360,
+      "calls": 3,
+      "triangles": 24828,
+      "geometries": 3,
+      "textures": 0
+    },
+    {
+      "label": "Free clip with caps and 30 ghosts",
+      "mode": "orbit",
+      "lod": false,
+      "ghostCount": 30,
+      "fps": 60.00080537993791,
+      "meanMs": 16.666442953020155,
+      "frames": 149,
+      "elapsedWorkerMs": 26731.599999999627,
+      "dimensions": [
+        955,
+        571
+      ],
+      "pixelRatio": 1,
+      "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "estimatedGraphicsBytes": 660168,
+      "calls": 4,
+      "triangles": 26875,
+      "geometries": 4,
+      "textures": 0
+    },
+    {
+      "label": "Three scissor viewports",
+      "mode": "compare",
+      "lod": false,
+      "ghostCount": 0,
+      "fps": 60.00244907955441,
+      "meanMs": 16.665986394557784,
+      "frames": 147,
+      "elapsedWorkerMs": 26731.599999999627,
+      "dimensions": [
+        955,
+        571
+      ],
+      "pixelRatio": 1,
+      "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "estimatedGraphicsBytes": 648360,
+      "calls": 6,
+      "triangles": 11016,
+      "geometries": 3,
+      "textures": 0
+    },
+    {
+      "label": "Split stereo with barrel correction",
+      "mode": "stereo",
+      "lod": false,
+      "ghostCount": 0,
+      "fps": 58.36734693877551,
+      "meanMs": 17.132867132867133,
+      "frames": 143,
+      "elapsedWorkerMs": 26731.599999999627,
+      "dimensions": [
+        955,
+        571
+      ],
+      "pixelRatio": 1,
+      "renderer": "ANGLE (AMD, AMD Radeon(TM) Graphics (0x00001638) Direct3D11 vs_5_0 ps_5_0, D3D11)",
+      "estimatedGraphicsBytes": 5006232,
+      "calls": 5,
+      "triangles": 7346,
+      "geometries": 4,
+      "textures": 2
+    }
+  ]
+}

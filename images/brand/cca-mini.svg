@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="193" viewBox="12 -48.5 300 193" role="img" aria-labelledby="t">
+<title id="t">Creative Computational Architecture</title>
+<g fill="none" stroke="#7d7d7d" stroke-width="13" stroke-linecap="butt" stroke-linejoin="miter" transform="translate(18,10) scale(0.72)">
+  <path d="M 112 5 L 50 5 A 45 45 0 0 0 50 95 L 112 95"></path>
+  <path d="M 237 5 L 175 5 A 45 45 0 0 0 175 95 L 237 95"></path>
+  <path d="M 362 5 L 300 5 A 45 45 0 0 0 300 95 L 362 95 L 362 5 Z"></path>
+</g>
+<text x="150" y="118" text-anchor="middle" font-weight="600" font-family="&#39;JetBrains Mono&#39;,&#39;Cascadia Code&#39;,Consolas,ui-monospace,monospace" font-size="12" letter-spacing="0.2em" fill="#7d7d7d">CREATIVE COMPUTATIONAL</text>
+<text x="150" y="140" text-anchor="middle" font-weight="600" font-family="&#39;JetBrains Mono&#39;,&#39;Cascadia Code&#39;,Consolas,ui-monospace,monospace" font-size="12" letter-spacing="0.2em" fill="#7d7d7d">ARCHITECTURE</text>
+</svg>

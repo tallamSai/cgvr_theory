@@ -1,0 +1,7 @@
+# Synthetic parser fixture. Time in seconds, acceleration in g.
+t,a
+0.00,0
+0.02,0.1
+0.04,0
+0.06,-0.1
+0.08,0

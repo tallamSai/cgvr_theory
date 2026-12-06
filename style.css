@@ -1,0 +1,1941 @@
+/*
+  AfterShock - 3D earthquake simulation & structural assessment for architects.
+  Creative Computational Architecture - Caglar Celik Architects (CCA)
+  Open source under the MIT License (see LICENSE).
+
+  ---------------------------------------------------------------------------
+  VISUAL LANGUAGE: CCA "Drafting" product skin.
+  Hidden-line technical drawing translated into software: paper and graphite,
+  hard edges, hairline rules. The rules below are deliberate, not accidental:
+
+    * corner radius is 0 everywhere - the only exception is a true pill or dot
+      (status indicator, chip), which is 999px / 50%;
+    * no shadows and no gradients - depth is drawn with 1px solid lines;
+    * Space Grotesk for UI (weights 500/600/700 only), JetBrains Mono for
+      labels and numbers; mono labels are uppercase with wide tracking;
+    * the warm mark (#C8102E) is punctuation, not paint. Greys do the talking.
+
+  Typefaces are self-hosted in fonts/ (SIL OFL 1.1 - see fonts/OFL.txt), so
+  the tool renders the same with no network at all. Every stack still ends in
+  system faces: if a file is missing the layout degrades, it never breaks.
+  ---------------------------------------------------------------------------
+*/
+
+/* ===========================================================================
+   0. TYPEFACES
+   Product weights only, per the brand's typography rule: Space Grotesk
+   500/600/700 (300 and 400 are not used in product UI) and JetBrains Mono
+   400/500. The Latin Extended subset supports names with diacritics.
+   =========================================================================== */
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/space-grotesk-latin-ext-500-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/space-grotesk-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/space-grotesk-latin-ext-600-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("fonts/space-grotesk-latin-600-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/space-grotesk-latin-ext-700-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("fonts/space-grotesk-latin-700-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-latin-ext-400-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-latin-ext-500-normal.woff2") format("woff2");
+  unicode-range: U+0100-02AF, U+0304, U+0308, U+0329, U+1E00-1E9F, U+1EF2-1EFF,
+    U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("fonts/jetbrains-mono-latin-500-normal.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA,
+    U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+2074, U+20AC, U+2122, U+2191,
+    U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ===========================================================================
+   1. TOKENS
+   The app's default display mode is "dark" and carries no body class, so
+   :root is the graphite set. The three paper modes (light-theme / hidden /
+   arctic) share one paper UI and differ only in their 3D scene tokens.
+   =========================================================================== */
+
+:root {
+  /* -- graphite surfaces -- */
+  --q-bg: #1a1a1a;
+  --q-surface-1: #202020;
+  --q-surface-2: #292929;
+  --q-surface-3: #3a3a3a;
+  --q-surface-4: #505050;
+  --q-sidebar: #151515;
+
+  /* -- ink -- */
+  --q-ink: #f5f5f5;
+  --q-muted: #a8a8a3;
+  --q-faint: #888888;
+
+  /* -- rules -- */
+  --q-line: rgba(245, 245, 245, 0.14);
+  --q-line-strong: rgba(245, 245, 245, 0.28);
+
+  /* -- warm mark -- */
+  --q-accent: #c8102e;
+  --q-accent-active: #e0314b;
+
+  /* Marks: fills, dots, rules. These are the canonical brand values. */
+  --q-mark-ok: #3f8f63;
+  --q-mark-warn: #e08430;
+  --q-mark-danger: #e0314b;
+
+  /* Text tones: the same three voices, nudged until they clear WCAG AA
+     against the surface they sit on. On graphite the pure red would land at
+     3.9:1, so status *text* uses a tint of it while the *mark* stays pure.
+     --q-faint is a tone for rules and glyphs, not for text: it fails AA on
+     the raised surfaces, so every readable label uses --q-muted. */
+  --q-text-ok: #5cb88a;
+  --q-text-warn: #e08430;
+  --q-text-danger: #f2697c;
+  --q-text-info: #a8a8a3;
+
+  --q-focus: #f5f5f5;
+  --q-selection: rgba(200, 16, 46, 0.32);
+
+  /* -- 3D scene / canvas palette (read by app.js via getComputedStyle) -- */
+  --q-scene-bg: #1a1a1a;
+  --q-scene-fog: #1a1a1a;
+  --q-scene-sky: #cececa;
+  --q-scene-ground: #3a3a3a;
+  --q-scene-light: 0.95;
+  --q-el-column: #cececa;
+  --q-el-wall: #e3e3df;
+  --q-el-surface: #b8b8b3;
+  --q-el-edge: #1a1a1a;
+  --q-grid-near: #3a3a3a;
+  --q-grid-far: #1a1a1a;
+  --q-wave-crest: #e0314b;
+  --q-wave-mid: #a8a8a3;
+  --q-wave-trough: #505050;
+  --q-heat-warm: #e08430;
+  --q-heat-hot: #e0314b;
+
+  /* -- type -- */
+  --q-font-ui: "Space Grotesk", "Segoe UI", system-ui, -apple-system,
+    "Helvetica Neue", Arial, sans-serif;
+  --q-font-mono: "JetBrains Mono", "Cascadia Mono", Consolas, ui-monospace,
+    "DejaVu Sans Mono", monospace;
+  --q-w-ui: 500;
+  --q-w-strong: 600;
+  --q-w-head: 700;
+  --q-track-label: 0.16em;
+  --q-track-wide: 0.24em;
+
+  --q-ease: cubic-bezier(0.2, 0, 0, 1);
+
+  color-scheme: dark;
+}
+
+body.light-mode,
+body.hidden-mode,
+body.arctic-mode {
+  --q-bg: #f5f5f5;
+  --q-surface-1: #ffffff;
+  --q-surface-2: #eeeeeb;
+  --q-surface-3: #e3e3df;
+  --q-surface-4: #cececa;
+  --q-sidebar: #ffffff;
+
+  --q-ink: #1a1a1a;
+  --q-muted: #666666;
+  --q-faint: #888888;
+
+  --q-line: rgba(26, 26, 26, 0.14);
+  --q-line-strong: rgba(26, 26, 26, 0.28);
+
+  --q-accent: #c8102e;
+  --q-accent-active: #a00d25;
+
+  --q-mark-ok: #2d6a4f;
+  --q-mark-warn: #d9711e;
+  --q-mark-danger: #c8102e;
+
+  /* On paper the orange mark reads at 3.0:1, so its text voice darkens. */
+  --q-text-ok: #245b43;
+  --q-text-warn: #96490c;
+  --q-text-danger: #a00d25;
+  --q-text-info: #666666;
+
+  --q-focus: #1a1a1a;
+
+  --q-scene-bg: #f5f5f5;
+  --q-scene-fog: #f5f5f5;
+  --q-scene-sky: #ffffff;
+  --q-scene-ground: #cececa;
+  --q-scene-light: 1.1;
+  --q-el-column: #e3e3df;
+  --q-el-wall: #eeeeeb;
+  --q-el-surface: #cececa;
+  --q-el-edge: #1a1a1a;
+  --q-grid-near: #a8a8a3;
+  --q-grid-far: #eeeeeb;
+  --q-wave-crest: #c8102e;
+  --q-wave-mid: #666666;
+  --q-wave-trough: #cececa;
+  --q-heat-warm: #d9711e;
+  --q-heat-hot: #c8102e;
+
+  color-scheme: light;
+}
+
+/* Hidden-line: pure white sheet, flat white solids, black edges. */
+body.hidden-mode {
+  --q-scene-bg: #ffffff;
+  --q-scene-fog: #ffffff;
+  --q-el-column: #eeeeeb;
+  --q-el-wall: #eeeeeb;
+  --q-el-surface: #eeeeeb;
+  --q-el-edge: #1a1a1a;
+  --q-scene-light: 0.8;
+}
+
+/* Arctic: the clay preset used for architectural visualisation (BRAND 4). */
+body.arctic-mode {
+  --q-scene-bg: #f4f5f7;
+  --q-scene-fog: #f4f5f7;
+  --q-el-column: #f4f5f7;
+  --q-el-wall: #f4f5f7;
+  --q-el-surface: #e3e3df;
+  --q-scene-light: 1.0;
+}
+
+/* ===========================================================================
+   2. BASE
+   =========================================================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  color: var(--q-ink);
+  background: var(--q-bg);
+  font-family: var(--q-font-ui);
+  font-weight: var(--q-w-ui);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--q-selection);
+}
+
+#app {
+  position: relative;
+  height: 100vh;
+  overflow: hidden;
+}
+
+body.local-file #app,
+body.local-file #liveCrossSection {
+  display: none;
+}
+
+#localLaunch {
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: clamp(1.5rem, 8vh, 5rem) 1.25rem;
+  line-height: 1.5;
+}
+
+#localLaunch a {
+  color: var(--q-ink);
+  font-weight: var(--q-w-head);
+  text-underline-offset: 0.2em;
+}
+
+#localLaunch pre {
+  padding: 0.75rem;
+  overflow-x: auto;
+  border: 1px solid var(--q-line-strong);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--q-font-ui);
+  font-weight: var(--q-w-head);
+  color: var(--q-ink);
+}
+
+/* Thin square scrollbars - part of the drawn look, not a floating widget. */
+.panel,
+.reportCard,
+.dd-list {
+  scrollbar-width: thin;
+  scrollbar-color: var(--q-surface-4) transparent;
+}
+
+.panel::-webkit-scrollbar,
+.reportCard::-webkit-scrollbar,
+.dd-list::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+.panel::-webkit-scrollbar-track,
+.reportCard::-webkit-scrollbar-track,
+.dd-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.panel::-webkit-scrollbar-thumb,
+.reportCard::-webkit-scrollbar-thumb,
+.dd-list::-webkit-scrollbar-thumb {
+  background: var(--q-surface-4);
+  border-radius: 0;
+}
+
+/* ===========================================================================
+   3. PANELS
+   =========================================================================== */
+
+.panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 372px;
+  overflow: auto;
+  padding: 14px;
+  background: var(--q-sidebar);
+  z-index: 24;
+  transition: transform 0.22s var(--q-ease), visibility 0.22s var(--q-ease);
+  visibility: hidden;
+}
+
+.leftPanel {
+  left: 0;
+  border-right: 1px solid var(--q-line-strong);
+  transform: translateX(calc(-100% - 16px));
+}
+
+.rightPanel {
+  right: 0;
+  width: 348px;
+  border-left: 1px solid var(--q-line-strong);
+  transform: translateX(calc(100% + 16px));
+}
+
+#app.left-open .leftPanel,
+#app.right-open .rightPanel {
+  transform: translateX(0);
+  visibility: visible;
+}
+
+.no-transition .panel {
+  transition: none !important;
+}
+
+.panelTop {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 10px;
+  margin-bottom: 12px;
+  border-bottom: 1px solid var(--q-line-strong);
+}
+
+.panelTop h1 {
+  margin: 0;
+  font-size: 1.32rem;
+  font-weight: var(--q-w-head);
+  letter-spacing: -0.01em;
+  line-height: 1.15;
+}
+
+.panelDockBtn {
+  width: auto;
+  padding: 7px 11px;
+}
+
+.subtitle {
+  margin: 0 0 8px;
+  color: var(--q-muted);
+  font-size: 0.82rem;
+  line-height: 1.45;
+}
+
+.panel section {
+  border: 1px solid var(--q-line);
+  border-radius: 0;
+  padding: 12px;
+  margin-bottom: 10px;
+  background: var(--q-surface-1);
+}
+
+.leftPanel section h2 {
+  margin: 0 0 10px;
+  cursor: pointer;
+  user-select: none;
+  position: relative;
+  padding-right: 18px;
+}
+
+.leftPanel section h2::after {
+  content: "-";
+  position: absolute;
+  right: 0;
+  top: -1px;
+  font-family: var(--q-font-mono);
+  color: var(--q-faint);
+  transition: transform 0.14s var(--q-ease);
+}
+
+.leftPanel section.collapsed h2 {
+  margin-bottom: 0;
+}
+
+.leftPanel section.collapsed h2::after {
+  content: "+";
+}
+
+.leftPanel section.collapsed > :not(h2) {
+  display: none;
+}
+
+.leftPanel section.collapsed {
+  background: var(--q-surface-2);
+}
+
+h2 {
+  margin: 0 0 10px;
+  font-family: var(--q-font-mono);
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--q-track-label);
+  font-size: 0.68rem;
+  color: var(--q-ink);
+}
+
+h3 {
+  margin: 0;
+  font-size: 0.94rem;
+  font-weight: var(--q-w-strong);
+  letter-spacing: -0.005em;
+}
+
+/* -- form rows -- */
+
+.panel label {
+  display: grid;
+  grid-template-columns: 1fr 126px;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 7px;
+  font-size: 0.8rem;
+  font-weight: var(--q-w-ui);
+  line-height: 1.35;
+  color: var(--q-ink);
+}
+
+.panel input,
+.panel select {
+  width: 100%;
+  border: 1px solid var(--q-line-strong);
+  background: var(--q-surface-2);
+  color: var(--q-ink);
+  border-radius: 0;
+  padding: 7px 8px;
+  font-family: var(--q-font-mono);
+  font-size: 0.76rem;
+  font-weight: 400;
+}
+
+.panel select {
+  font-family: var(--q-font-ui);
+  font-weight: var(--q-w-ui);
+  font-size: 0.78rem;
+}
+
+.panel input:focus,
+.panel select:focus,
+button:focus-visible,
+.sceneQuickSelect:focus-visible,
+select:focus-visible {
+  outline: 2px solid var(--q-focus);
+  outline-offset: 1px;
+  border-color: var(--q-focus);
+}
+
+.panel input:disabled,
+.panel select:disabled {
+  color: var(--q-faint);
+  background: var(--q-surface-3);
+}
+
+.panel label:has(> input[type="text"]) {
+  grid-template-columns: 1fr;
+  gap: 5px;
+}
+
+.checkLabel {
+  grid-template-columns: 1fr auto;
+  border: 1px solid var(--q-line);
+  border-radius: 0;
+  padding: 8px;
+  background: var(--q-surface-2);
+}
+
+.checkLabel input,
+.toggle input {
+  width: 15px;
+  height: 15px;
+  accent-color: var(--q-accent);
+}
+
+.checkGrid {
+  display: grid;
+  gap: 5px;
+}
+
+.toggle {
+  grid-template-columns: auto 1fr;
+  justify-content: start;
+  gap: 9px;
+}
+
+.inlineBtns {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.buttons {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+
+/* ===========================================================================
+   4. BUTTONS
+   =========================================================================== */
+
+button {
+  border: 1px solid var(--q-line-strong);
+  border-radius: 0;
+  background: var(--q-surface-2);
+  color: var(--q-ink);
+  padding: 9px 10px;
+  font-family: var(--q-font-mono);
+  font-size: 0.66rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.12s var(--q-ease), border-color 0.12s var(--q-ease);
+}
+
+button:hover {
+  border-color: var(--q-ink);
+  background: var(--q-surface-3);
+}
+
+button:active {
+  background: var(--q-surface-4);
+}
+
+button.full {
+  grid-column: span 2;
+  border-color: var(--q-accent);
+  color: var(--q-ink);
+}
+
+button.full:hover {
+  background: var(--q-accent);
+  border-color: var(--q-accent);
+  color: #ffffff;
+}
+
+.wideBtn {
+  width: 100%;
+  margin-bottom: 6px;
+}
+
+/* ===========================================================================
+   5. NOTES / MINI LINES
+   =========================================================================== */
+
+.mini {
+  margin: 4px 0 6px;
+  color: var(--q-muted);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+#presetDescLine,
+#planModeLine,
+#selectedColumnLine {
+  font-family: var(--q-font-mono);
+  font-size: 0.7rem;
+  color: var(--q-muted);
+}
+
+.statusBox p,
+.rightPanel p {
+  margin: 4px 0;
+  font-size: 0.79rem;
+  line-height: 1.45;
+}
+
+/* Legal / scope notices. These must stay loud: a filled plate with a 3px
+   mark rule reads louder on paper than tinted text ever did, and it keeps
+   its prominence in every one of the four display modes. */
+.noticeBox {
+  margin: 8px 0;
+  padding: 9px 11px;
+  background: var(--q-surface-2);
+  border: 1px solid var(--q-line-strong);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.noticeBox--danger {
+  border-left: 3px solid var(--q-mark-danger);
+  color: var(--q-text-danger);
+  font-weight: var(--q-w-strong);
+}
+
+.noticeBox--warn {
+  border-left: 3px solid var(--q-mark-warn);
+  color: var(--q-text-warn);
+}
+
+/* The preset picker is the entry point - it gets the single accent rule. */
+.presetSection {
+  border-left: 2px solid var(--q-accent) !important;
+}
+
+.presetSection select {
+  font-weight: var(--q-w-strong);
+}
+
+/* ===========================================================================
+   6. WORKSPACE + SCENE CHROME
+   =========================================================================== */
+
+#workspace {
+  position: relative;
+  z-index: 1;
+  height: 100%;
+  display: grid;
+  grid-template-rows: 1fr 188px;
+  min-width: 0;
+}
+
+#sceneArea {
+  position: relative;
+  min-height: 0;
+  background: var(--q-bg);
+}
+
+#sceneTopBar {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  z-index: 22;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.switchGroup {
+  display: flex;
+  gap: 4px;
+  pointer-events: auto;
+  background: var(--q-surface-1);
+  border: 1px solid var(--q-line-strong);
+  padding: 3px;
+}
+
+.switchBtn {
+  min-width: 104px;
+  padding: 7px 10px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--q-muted);
+  font-size: 0.62rem;
+}
+
+.switchBtn:hover {
+  background: var(--q-surface-2);
+  border-color: var(--q-line);
+  color: var(--q-ink);
+}
+
+.switchBtn.active {
+  background: var(--q-ink);
+  color: var(--q-bg);
+  border-color: var(--q-ink);
+}
+
+.switchBtn.accent {
+  border-color: var(--q-accent);
+  color: var(--q-ink);
+  font-weight: 500;
+}
+
+.switchBtn.accent:hover,
+.switchBtn.accent.active {
+  background: var(--q-accent);
+  border-color: var(--q-accent);
+  color: #ffffff;
+}
+
+.switchBtn.sm {
+  min-width: 68px;
+  padding: 6px 8px;
+  font-size: 0.58rem;
+}
+
+.layerGroup {
+  gap: 3px !important;
+}
+
+#renderModeSelect {
+  min-width: 96px;
+}
+
+#scene {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ===========================================================================
+   7. HUD
+   The HUD floats over a live 3D scene, so it is given a real plate: an opaque
+   surface with a hairline rule. That keeps every reading legible while the
+   building moves underneath, instead of relying on a text shadow.
+   =========================================================================== */
+
+#liveHud {
+  position: absolute;
+  top: 56px;
+  right: 12px;
+  z-index: 20;
+  pointer-events: none;
+  text-align: right;
+  max-width: min(40vw, 520px);
+  padding: 10px 12px;
+  color: var(--q-ink);
+  background: var(--q-surface-1);
+  border: 1px solid var(--q-line-strong);
+}
+
+#liveHud p {
+  margin: 0 0 2px;
+  font-family: var(--q-font-mono);
+  font-size: 0.68rem;
+  font-weight: 400;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+}
+
+#liveHud .state {
+  font-weight: 500;
+  color: var(--q-ink);
+}
+
+#liveHud .hud-group {
+  margin-bottom: 6px;
+  padding-bottom: 5px;
+}
+
+#liveHud .hud-group:not(:last-child) {
+  border-bottom: 1px solid var(--q-line);
+}
+
+#liveHud .hud-group:last-child {
+  margin-bottom: 0;
+  padding-bottom: 0;
+}
+
+#liveHud .hud-primary p {
+  font-size: 0.74rem;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+#liveHud .hud-risk p {
+  font-size: 0.66rem;
+}
+
+.right-open #liveHud {
+  display: none;
+}
+
+#weakReasonLine {
+  color: var(--q-muted);
+}
+
+#sceneBadge,
+#planBadge {
+  position: absolute;
+  z-index: 21;
+  background: var(--q-surface-1);
+  border: 1px solid var(--q-line-strong);
+  border-radius: 0;
+  padding: 6px 9px;
+  font-family: var(--q-font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--q-track-label);
+  color: var(--q-muted);
+}
+
+#sceneBadge {
+  top: 56px;
+  left: 10px;
+}
+
+/* Sits where a title block would: bottom-left of the sheet, clear of the
+   toolbar that used to cover it and of the top dimension string. */
+#planBadge {
+  top: auto;
+  bottom: 20px;
+  left: 24px;
+  max-width: min(34vw, 420px);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Redline alarm: a flat wash plus a drawn frame - no blur, no gradient. */
+#quakeTint {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: rgba(200, 16, 46, 0.09);
+  outline: 4px solid var(--q-accent);
+  outline-offset: -4px;
+  transition: opacity 0.08s linear;
+}
+
+/* ===========================================================================
+   8. BRAND MARK
+   =========================================================================== */
+
+#brandLabel {
+  position: absolute;
+  bottom: 62px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 21;
+  pointer-events: none;
+  text-align: center;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+
+.brand-top {
+  display: block;
+  font-family: var(--q-font-mono);
+  font-weight: 400;
+  font-size: 0.56rem;
+  text-transform: uppercase;
+  letter-spacing: var(--q-track-wide);
+  color: var(--q-muted);
+}
+
+.brand-bottom {
+  display: block;
+  font-family: var(--q-font-ui);
+  font-weight: var(--q-w-head);
+  font-size: 0.9rem;
+  letter-spacing: 0.2em;
+  color: var(--q-muted);
+}
+
+/* ===========================================================================
+   9. PLAN STAGE + RESPONSE BAND
+   =========================================================================== */
+
+#planStage {
+  position: absolute;
+  inset: 0;
+  display: none;
+  padding: 46px 12px 12px;
+  background: var(--q-bg);
+  z-index: 6;
+}
+
+#workspace.plan-mode #planStage {
+  display: block;
+}
+
+#workspace.plan-mode #scene {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+#workspace.plan-mode #quakeTint,
+#workspace.plan-mode #sceneBadge,
+#workspace.plan-mode #liveHud {
+  display: none;
+}
+
+#planCanvas {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--q-line-strong);
+  border-radius: 0;
+  background: var(--q-surface-1);
+}
+
+#responseBand {
+  background: var(--q-surface-1);
+  border-top: 1px solid var(--q-line-strong);
+  padding: 7px 10px;
+  min-width: 0;
+}
+
+.responseHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  margin-bottom: 5px;
+}
+
+.responseHeader h3 {
+  font-family: var(--q-font-mono);
+  font-size: 0.64rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: var(--q-track-label);
+  color: var(--q-ink);
+}
+
+.responseHeader p {
+  margin: 0;
+  color: var(--q-muted);
+  font-size: 0.7rem;
+  text-align: right;
+}
+
+#capacityChart {
+  width: 100%;
+  height: 136px;
+  display: block;
+  border: 1px solid var(--q-line);
+  border-radius: 0;
+  background: var(--q-surface-1);
+}
+
+/* ===========================================================================
+   10. RIGHT PANEL READOUTS
+   =========================================================================== */
+
+.verdict-badge {
+  padding: 8px 10px;
+  border-radius: 0;
+  font-family: var(--q-font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: center;
+  margin: 8px 0;
+  border: 1px solid var(--q-line-strong);
+  background: var(--q-surface-2);
+  color: var(--q-ink);
+}
+
+.verdict-safe {
+  border-left: 3px solid var(--q-mark-ok);
+  color: var(--q-text-ok);
+}
+
+.verdict-unsafe {
+  border-left: 3px solid var(--q-mark-danger);
+  color: var(--q-text-danger);
+}
+
+.verdict-pending {
+  border-left: 3px solid var(--q-line-strong);
+  color: var(--q-muted);
+}
+
+.status-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1px;
+  margin: 10px 0;
+  background: var(--q-line-strong);
+  border: 1px solid var(--q-line-strong);
+}
+
+.status-item {
+  background: var(--q-surface-2);
+  border-radius: 0;
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.status-label {
+  font-family: var(--q-font-mono);
+  font-size: 0.56rem;
+  font-weight: 400;
+  color: var(--q-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--q-track-label);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.status-val {
+  font-family: var(--q-font-mono);
+  font-size: 0.92rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--q-ink);
+}
+
+.risk-indicators {
+  margin: 8px 0 4px;
+  padding: 7px 0 0;
+  border-top: 1px solid var(--q-line);
+}
+
+.risk-indicators p {
+  font-size: 0.75rem;
+  margin: 3px 0;
+}
+
+#architectLine {
+  font-weight: var(--q-w-strong);
+}
+
+/* Default tone for the three code checks; app.js overrides per severity. */
+#hudTorsion,
+#torsionLine,
+#hudSoftStory,
+#softStoryLine,
+#hudWallRatio,
+#wallRatioLine {
+  color: var(--q-text-info);
+}
+
+/* ===========================================================================
+   11. OVERLAYS - REPORT + HELP
+   =========================================================================== */
+
+.reportOverlay {
+  position: absolute;
+  inset: 0;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: rgba(26, 26, 26, 0.72);
+}
+
+body.light-mode .reportOverlay,
+body.hidden-mode .reportOverlay,
+body.arctic-mode .reportOverlay {
+  background: rgba(245, 245, 245, 0.78);
+}
+
+.reportOverlay.hidden {
+  display: none;
+}
+
+.reportCard {
+  width: min(900px, 96vw);
+  max-height: 84vh;
+  overflow-y: auto;
+  overflow-x: hidden;
+  border: 1px solid var(--q-line-strong);
+  border-radius: 0;
+  background: var(--q-surface-1);
+  padding: 18px 20px;
+}
+
+.reportHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--q-line-strong);
+}
+
+.reportHead h3 {
+  font-size: 1.02rem;
+  letter-spacing: -0.01em;
+}
+
+.reportBody {
+  color: var(--q-ink);
+  font-size: 0.84rem;
+  line-height: 1.5;
+}
+
+.reportBody p {
+  margin: 5px 0;
+}
+
+.reportBody strong {
+  color: var(--q-ink);
+  font-weight: var(--q-w-strong);
+}
+
+.helpCard {
+  width: min(760px, 94vw);
+}
+
+.helpCard .reportBody p {
+  margin: 7px 0;
+}
+
+/* -- report verdict + metric grid -- */
+
+.reportVerdict {
+  text-align: center;
+  font-family: var(--q-font-mono);
+  font-size: 0.82rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  padding: 12px 16px;
+  border-radius: 0;
+  margin-bottom: 14px;
+  border: 1px solid var(--q-line-strong);
+  background: var(--q-surface-2);
+}
+
+.reportVerdict.verdict-safe {
+  border-left: 4px solid var(--q-mark-ok);
+  color: var(--q-text-ok);
+}
+
+.reportVerdict.verdict-unsafe {
+  border-left: 4px solid var(--q-mark-danger);
+  color: var(--q-text-danger);
+}
+
+.reportGrid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1px;
+  margin-bottom: 14px;
+  background: var(--q-line-strong);
+  border: 1px solid var(--q-line-strong);
+}
+
+.reportGridItem {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 11px;
+  border-radius: 0;
+  background: var(--q-surface-2);
+  min-width: 0;
+}
+
+.rLabel {
+  font-family: var(--q-font-mono);
+  font-size: 0.6rem;
+  font-weight: 400;
+  color: var(--q-muted);
+  text-transform: uppercase;
+  letter-spacing: var(--q-track-label);
+}
+
+.rValue {
+  font-size: 0.94rem;
+  font-weight: var(--q-w-strong);
+  color: var(--q-ink);
+  overflow-wrap: anywhere;
+}
+
+.reportGridItem.risk-high {
+  border-left: 3px solid var(--q-mark-danger);
+}
+
+.reportGridItem.risk-high .rValue {
+  color: var(--q-text-danger);
+}
+
+.reportGridItem.risk-medium {
+  border-left: 3px solid var(--q-mark-warn);
+}
+
+.reportGridItem.risk-medium .rValue {
+  color: var(--q-text-warn);
+}
+
+.reportDetails {
+  margin-bottom: 12px;
+}
+
+.reportDetails p {
+  margin: 4px 0;
+  font-size: 0.78rem;
+  color: var(--q-muted);
+}
+
+.reportDetails strong {
+  color: var(--q-ink);
+}
+
+.reportSection {
+  margin-bottom: 16px;
+}
+
+.reportSectionTitle {
+  font-family: var(--q-font-mono);
+  font-size: 0.62rem;
+  font-weight: 500;
+  color: var(--q-muted);
+  margin: 0 0 9px 0;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--q-line);
+  text-transform: uppercase;
+  letter-spacing: var(--q-track-label);
+}
+
+/* -- per-story table -- */
+
+.storyTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.76rem;
+}
+
+.storyTable th {
+  text-align: left;
+  padding: 6px 8px;
+  font-family: var(--q-font-mono);
+  color: var(--q-muted);
+  font-weight: 400;
+  font-size: 0.58rem;
+  text-transform: uppercase;
+  letter-spacing: var(--q-track-label);
+  border-bottom: 1px solid var(--q-line-strong);
+  white-space: nowrap;
+}
+
+.storyTable td {
+  padding: 5px 8px;
+  color: var(--q-ink);
+  border-bottom: 1px solid var(--q-line);
+  font-variant-numeric: tabular-nums;
+}
+
+.storyTable tbody tr:hover {
+  background: var(--q-surface-2);
+}
+
+.dmg-elastic {
+  color: var(--q-text-ok);
+}
+
+.dmg-limited {
+  color: var(--q-muted);
+}
+
+.dmg-significant {
+  color: var(--q-text-warn);
+}
+
+.dmg-heavy {
+  color: var(--q-text-warn);
+  font-weight: var(--q-w-strong);
+}
+
+.dmg-collapse {
+  color: var(--q-text-danger);
+  font-weight: var(--q-w-strong);
+}
+
+/* -- event timeline -- */
+
+.reportTimeline {
+  position: relative;
+  padding-left: 26px;
+  border-left: 1px solid var(--q-line-strong);
+  margin-left: 12px;
+}
+
+.timelineEvent {
+  position: relative;
+  padding: 5px 0 5px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.77rem;
+}
+
+.tlDot {
+  position: absolute;
+  left: -32px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--q-muted);
+}
+
+.tlTime {
+  font-family: var(--q-font-mono);
+  color: var(--q-muted);
+  font-size: 0.68rem;
+  font-weight: 400;
+  min-width: 44px;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.tlDesc {
+  color: var(--q-ink);
+}
+
+.tl-info .tlDot {
+  background: var(--q-mark-ok);
+}
+
+.tl-warning .tlDot {
+  background: var(--q-mark-warn);
+}
+
+.tl-danger .tlDot {
+  background: var(--q-mark-warn);
+}
+
+.tl-critical .tlDot {
+  background: var(--q-mark-danger);
+}
+
+.tl-info .tlDesc {
+  color: var(--q-muted);
+}
+
+.tl-warning .tlDesc {
+  color: var(--q-text-warn);
+}
+
+.tl-danger .tlDesc {
+  color: var(--q-text-warn);
+}
+
+.tl-critical .tlDesc {
+  color: var(--q-text-danger);
+  font-weight: var(--q-w-strong);
+}
+
+.tlEmpty {
+  color: var(--q-text-ok);
+  font-size: 0.78rem;
+  padding: 4px 0;
+}
+
+.reportToggleRow {
+  text-align: center;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--q-line);
+}
+
+.reportToggleBtn {
+  min-width: 150px;
+}
+
+.reportBody .storyTable {
+  display: table;
+}
+
+.reportBody.report-simple .storyTable {
+  display: none;
+}
+
+.reportBody .reportDetails {
+  display: block;
+}
+
+.reportBody.report-simple .reportDetails {
+  display: none;
+}
+
+.reportBody.report-simple .reportTimeline {
+  display: none;
+}
+
+/* ===========================================================================
+   12. LIVE SECTION VIEW + DAMAGE LOG
+   =========================================================================== */
+
+#liveCrossSection {
+  position: fixed;
+  right: 16px;
+  bottom: 200px;
+  width: 320px;
+  height: 180px;
+  border: 1px solid var(--q-line-strong);
+  border-radius: 0;
+  background: var(--q-surface-1);
+  z-index: 30;
+  pointer-events: none;
+  display: none;
+}
+
+.damage-dashboard {
+  position: absolute;
+  top: 84px;
+  left: 10px;
+  width: 288px;
+  max-height: 50vh;
+  z-index: 21;
+  background: var(--q-surface-1);
+  border: 1px solid var(--q-line-strong);
+  border-radius: 0;
+  overflow: hidden;
+  pointer-events: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+.damage-dashboard.hidden {
+  display: none;
+}
+
+.dd-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  border-bottom: 1px solid var(--q-line-strong);
+  background: var(--q-surface-2);
+}
+
+.dd-title {
+  font-family: var(--q-font-mono);
+  font-weight: 500;
+  font-size: 0.62rem;
+  color: var(--q-ink);
+  text-transform: uppercase;
+  letter-spacing: var(--q-track-label);
+}
+
+.dd-count {
+  font-family: var(--q-font-mono);
+  font-weight: 500;
+  font-size: 0.7rem;
+  color: var(--q-ink);
+  background: var(--q-surface-3);
+  border: 1px solid var(--q-mark-danger);
+  border-radius: 999px;
+  padding: 1px 9px;
+  min-width: 26px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.dd-list {
+  overflow-y: auto;
+  max-height: calc(50vh - 44px);
+  padding: 3px 0;
+}
+
+.dd-event {
+  display: grid;
+  grid-template-columns: 44px 10px 1fr;
+  gap: 7px;
+  align-items: center;
+  padding: 4px 11px;
+  font-size: 0.71rem;
+  animation: ddSlideIn 0.26s var(--q-ease);
+}
+
+.dd-time {
+  font-family: var(--q-font-mono);
+  color: var(--q-muted);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  font-size: 0.64rem;
+}
+
+.dd-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--q-muted);
+}
+
+.dd-dot.crack {
+  background: var(--q-mark-warn);
+}
+
+.dd-dot.severe {
+  background: var(--q-mark-warn);
+}
+
+.dd-dot.collapse {
+  background: var(--q-mark-danger);
+}
+
+.dd-dot.info {
+  background: var(--q-mark-ok);
+}
+
+.dd-desc {
+  color: var(--q-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@keyframes ddSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+/* ===========================================================================
+   13. IN-SCENE QUICK BAR
+   =========================================================================== */
+
+#sceneQuickBar {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 22;
+  display: flex;
+  gap: 4px;
+  align-items: center;
+  background: var(--q-surface-1);
+  border: 1px solid var(--q-line-strong);
+  border-radius: 0;
+  padding: 4px;
+  max-width: calc(100vw - 32px);
+}
+
+.sceneQuickBtn {
+  min-width: 84px;
+  padding: 8px 12px;
+  border: 1px solid var(--q-line);
+  border-radius: 0;
+  background: var(--q-surface-2);
+  color: var(--q-ink);
+  white-space: nowrap;
+}
+
+.sceneQuickBtn:hover {
+  border-color: var(--q-ink);
+  background: var(--q-surface-3);
+}
+
+.sceneQuickBtn.running {
+  border-color: var(--q-accent);
+  background: var(--q-accent);
+  color: #ffffff;
+}
+
+.sceneQuickSelect {
+  padding: 7px 8px;
+  border: 1px solid var(--q-line-strong);
+  border-radius: 0;
+  background: var(--q-surface-2);
+  color: var(--q-ink);
+  font-family: var(--q-font-ui);
+  font-weight: var(--q-w-ui);
+  font-size: 0.72rem;
+  max-width: 190px;
+  cursor: pointer;
+}
+
+/* ===========================================================================
+   14. MOBILE PANEL CHROME
+   =========================================================================== */
+
+.panel-close-bar {
+  display: none;
+}
+
+.panel-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 26, 26, 0.6);
+  z-index: 98;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ===========================================================================
+   15. RESPONSIVE
+   These breakpoints let the toolbar wrap and keep controls readable.
+   =========================================================================== */
+
+@media (max-width: 1400px) {
+  .switchBtn {
+    min-width: 76px;
+    padding: 6px 7px;
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+  }
+}
+
+@media (max-width: 1220px) {
+  .panel {
+    width: min(92vw, 372px);
+  }
+
+  .rightPanel {
+    width: min(88vw, 348px);
+  }
+
+  #workspace {
+    grid-template-rows: 1fr 176px;
+  }
+
+  #sceneTopBar {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  /* The three long analysis sentences are what makes the plate wide; the
+     right panel still carries them verbatim. */
+  #liveHud {
+    top: auto;
+    bottom: 62px;
+    max-width: min(48vw, 400px);
+  }
+
+  #liveHud .hud-analysis {
+    display: none;
+  }
+}
+
+@media (max-width: 1100px) {
+  .switchBtn {
+    min-width: 60px;
+    padding: 5px 6px;
+    font-size: 0.55rem;
+    letter-spacing: 0.06em;
+  }
+
+  .switchGroup {
+    gap: 2px;
+    padding: 2px;
+  }
+
+  .reportGrid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .damage-dashboard {
+    top: 108px;
+    width: 244px;
+  }
+
+  /* Would run into the in-scene quick bar at this width. */
+  #planBadge {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .reportGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .reportCard {
+    padding: 12px 14px;
+  }
+
+  #workspace {
+    grid-template-rows: 1fr 120px;
+  }
+
+  #capacityChart {
+    height: 100px;
+  }
+
+  #liveCrossSection {
+    width: 200px;
+    height: 112px;
+    right: 8px;
+    bottom: 130px;
+  }
+
+  .switchBtn.sm {
+    min-width: 52px;
+    font-size: 0.54rem;
+  }
+
+  #liveHud .hud-response,
+  #liveHud .hud-analysis {
+    display: none;
+  }
+}
+
+@media (max-width: 768px) {
+  #app.left-open .panel-backdrop,
+  #app.right-open .panel-backdrop {
+    display: block;
+  }
+
+  .panel {
+    z-index: 100;
+  }
+
+  .panelTop {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    background: var(--q-sidebar);
+    padding: 10px 0 12px;
+    margin: 0 0 10px;
+  }
+
+  .panelDockBtn {
+    min-width: 84px;
+    padding: 11px 16px;
+    font-size: 0.62rem;
+    border-color: var(--q-accent);
+  }
+
+  .panel-close-bar {
+    display: block;
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    padding: 12px 0 max(12px, env(safe-area-inset-bottom));
+    background: var(--q-sidebar);
+    border-top: 1px solid var(--q-line);
+    text-align: center;
+  }
+
+  .panel-close-btn {
+    width: 100%;
+    max-width: 280px;
+    padding: 14px 24px;
+    font-size: 0.7rem;
+    border: 1px solid var(--q-accent);
+    color: var(--q-ink);
+    background: var(--q-surface-2);
+  }
+
+  .panel-close-btn:active {
+    background: var(--q-accent);
+    color: #ffffff;
+  }
+}
+
+@media (max-width: 480px) {
+  #responseBand {
+    display: block;
+  }
+
+  #responseBand .responseHeader p {
+    display: none;
+  }
+
+  #workspace {
+    grid-template-rows: 1fr 80px;
+  }
+
+  #capacityChart {
+    height: 60px;
+  }
+
+  #liveCrossSection {
+    display: none !important;
+  }
+
+  #sceneTopBar {
+    top: max(6px, env(safe-area-inset-top));
+    left: 6px;
+    right: 6px;
+    gap: 4px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .switchGroup {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .switchBtn {
+    min-width: 0;
+    padding: 7px 9px;
+    font-size: 0.58rem;
+  }
+
+  .layerGroup,
+  #renderModeSelect,
+  #structureModeBtn,
+  #viewPlanBtn {
+    display: none;
+  }
+
+  #liveHud {
+    top: auto;
+    bottom: 8px;
+    right: 8px;
+    left: 8px;
+    text-align: left;
+    max-width: 100%;
+    padding: 8px 10px;
+  }
+
+  #liveHud p {
+    margin: 1px 0;
+  }
+
+  #liveHud .hud-response,
+  #liveHud .hud-analysis,
+  #liveHud .hud-risk {
+    display: none;
+  }
+
+  #liveHud .hud-group {
+    margin-bottom: 2px;
+    padding-bottom: 2px;
+  }
+
+  .damage-dashboard {
+    display: none;
+  }
+
+  .panel,
+  .rightPanel {
+    width: 100vw;
+  }
+
+  .panelTop h1 {
+    font-size: 1.16rem;
+  }
+
+  .reportCard {
+    width: 100vw;
+    max-height: 92vh;
+  }
+
+  #brandLabel {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    transition-duration: 0.001ms !important;
+  }
+}
