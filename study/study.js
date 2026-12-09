@@ -1,6 +1,6 @@
 import { canonicalFrame, CASES } from "../engine/models.js";
 import { mulberry32 } from "../engine/random.js";
-import { download } from "../research/lab.js?v=lab-header-2";
+import { download } from "../research/lab.js?v=sequence-playback-1";
 
 const STORE = "aftershock-study-v1";
 const [regular3, regular5, regular8, soft5, torsion5] = CASES;

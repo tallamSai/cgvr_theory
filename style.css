@@ -317,6 +317,11 @@ body {
   overflow: hidden;
 }
 
+body:not(.show-detailed-numbers) .detailed-number,
+body.show-detailed-numbers .compact-number {
+  display: none !important;
+}
+
 body.local-file #app,
 body.local-file #liveCrossSection {
   display: none;

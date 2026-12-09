@@ -10,8 +10,8 @@ import { OrbitControls } from "https://esm.sh/three@0.161.0/examples/jsm/control
 import { integrateDirection, columnDemandRatio, beamDemandRatio, wallDemandRatio, accumulateLegacyDamage, memberIntegrity } from "./engine/legacy.js";
 import { EARTHQUAKE_RECORDS, sampleRecordWave } from "./engine/synthetic.js";
 import { mulberry32, parseSeed } from "./engine/random.js";
-import { SequenceLab } from "./research/lab.js?v=lab-header-2";
-import { SequenceStudy } from "./study/study.js?v=lab-header-2";
+import { SequenceLab } from "./research/lab.js?v=sequence-playback-1";
+import { SequenceStudy } from "./study/study.js?v=sequence-playback-1";
 
 const G = 9.81;
 const LEGACY_STEP = 1 / 240;
@@ -103,6 +103,10 @@ const DEFECT_PRESETS = {
 };
 
 const clamp = (v, min, max) => Math.min(max, Math.max(min, v));
+const withoutReading = text => text.replace(/\s*\([^)]*(?:=|ratio:|stiffness ratio|(?:drift|damage:)\s+\d)[^)]*\)/gi, "");
+const wallRatioSummary = text => text.replace(/^X:.*\(([^()]*)\)$/, "$1");
+const readingMarkup = (full, compact) => full === compact ? full
+  : `<span class="detailed-number">${full}</span><span class="compact-number">${compact}</span>`;
 const key2 = (ix, iy) => `${ix}_${iy}`;
 const splitKey2 = (k) => {
   const [ix, iy] = String(k).split("_").map((n) => Number.parseInt(n, 10));
@@ -1631,7 +1635,7 @@ class AfterShock {
 
     const el = document.createElement("div");
     el.className = "dd-event";
-    el.innerHTML = `<span class="dd-time">${event.time.toFixed(1)}s</span><span class="dd-dot ${dotClass}"></span><span class="dd-desc">${event.desc}</span>`;
+    el.innerHTML = `<span class="dd-time">${event.time.toFixed(1)}s</span><span class="dd-dot ${dotClass}"></span><span class="dd-desc">${readingMarkup(event.desc, withoutReading(event.desc))}</span>`;
 
     // Listenin başına ekle (en yeni en üstte)
     list.insertBefore(el, list.firstChild);
@@ -1648,7 +1652,7 @@ class AfterShock {
     // Aynı anda çok fazla etiket oluşmasını engelle
     if (this.damageLabels.length > 12) return;
 
-    const sprite = this.createDamageLabelSprite(text, color);
+    const sprite = this.createDamageLabelSprite(this.showDetailedNumbers ? text : withoutReading(text), color);
     if (!sprite) return;
 
     sprite.position.copy(worldPos);
@@ -7491,7 +7495,8 @@ class AfterShock {
       }
     }
     this.ui.perfLine.textContent = `${this.getPerformanceText()} | ${this.sim.isolationText}`;
-    this.ui.weakLine.textContent = `Weak direction: ${this.sim.weakAxis}`;
+    const reading = this.showDetailedNumbers ? text => text : withoutReading;
+    this.ui.weakLine.textContent = `Weak direction: ${reading(this.sim.weakAxis)}`;
     this.ui.weakReasonLine.textContent = `Primary cause: ${this.sim.weakReason}`;
 
     // Status grid values (compact format)
@@ -7509,9 +7514,9 @@ class AfterShock {
       this.ui.safetyLine.style.color = "var(--q-text-danger)";
     }
 
-    if (this.ui.torsionLine) this.ui.torsionLine.textContent = `Torsion risk: ${this.sim.torsionText}`;
-    if (this.ui.softStoryLine) this.ui.softStoryLine.textContent = `Soft story: ${this.sim.softStoryText}`;
-    if (this.ui.wallRatioLine) this.ui.wallRatioLine.textContent = `Wall area ratio: ${this.sim.wallRatioText}`;
+    if (this.ui.torsionLine) this.ui.torsionLine.textContent = `Torsion risk: ${reading(this.sim.torsionText)}`;
+    if (this.ui.softStoryLine) this.ui.softStoryLine.textContent = `Soft story: ${reading(this.sim.softStoryText)}`;
+    if (this.ui.wallRatioLine) this.ui.wallRatioLine.textContent = `Wall area ratio: ${this.showDetailedNumbers ? this.sim.wallRatioText : wallRatioSummary(this.sim.wallRatioText)}`;
     this.ui.timeLine.textContent = `Simulation Time: ${this.sim.time.toFixed(1)} s`;
     this.updateOverlayStartButton();
   }
@@ -7527,7 +7532,8 @@ class AfterShock {
     const waveText = this.sim.running && !this.sim.paused ? this.currentWaveLabel : "-";
     const recordText = this.params?.recordModel?.shortName || "Synthetic";
     const resonanceText = this.sim.resonanceText || "-";
-    const weakText = `${this.sim.weakAxis} | ${this.sim.weakReason}`;
+    const reading = this.showDetailedNumbers ? text => text : withoutReading;
+    const weakText = `${reading(this.sim.weakAxis)} | ${this.sim.weakReason}`;
 
     const setText = (el, text) => {
       if (el) {
@@ -7552,9 +7558,9 @@ class AfterShock {
     setText(this.ui.hudWave, `Incoming wave: ${waveText} | Record: ${recordText}`);
     setText(this.ui.hudResonance, `Resonance: ${resonanceText}`);
     setText(this.ui.hudWeak, `Weak direction: ${weakText}`);
-    setText(this.ui.hudTorsion, `Torsion risk: ${this.sim.torsionText}`);
-    setText(this.ui.hudSoftStory, `Soft story: ${this.sim.softStoryText}`);
-    setText(this.ui.hudWallRatio, `Wall ratio: ${this.sim.wallRatioText}`);
+    setText(this.ui.hudTorsion, `Torsion risk: ${reading(this.sim.torsionText)}`);
+    setText(this.ui.hudSoftStory, `Soft story: ${reading(this.sim.softStoryText)}`);
+    setText(this.ui.hudWallRatio, `Wall ratio: ${this.showDetailedNumbers ? this.sim.wallRatioText : wallRatioSummary(this.sim.wallRatioText)}`);
     setText(this.ui.hudState, stateText);
     setText(this.ui.hudPerf, perf);
     setText(this.ui.hudSafety, `Safety factor: ${sf.toFixed(2)}`);
@@ -7647,8 +7653,9 @@ class AfterShock {
       }
     }
 
-    this.ui.curveState.textContent =
-      `State: ${this.sim.responseState} | instant demand=${this.sim.lastInstantDemand.toFixed(2)} | d_y=${(this.sim.curve.yieldDisp * 100).toFixed(1)} cm, d_u=${(this.sim.curve.ultimateDisp * 100).toFixed(1)} cm`;
+    this.ui.curveState.textContent = this.showDetailedNumbers
+      ? `State: ${this.sim.responseState} | instant demand=${this.sim.lastInstantDemand.toFixed(2)} | d_y=${(this.sim.curve.yieldDisp * 100).toFixed(1)} cm, d_u=${(this.sim.curve.ultimateDisp * 100).toFixed(1)} cm`
+      : `State: ${this.sim.responseState}`;
   }
 
   drawCapacityChart() {
@@ -7782,7 +7789,8 @@ class AfterShock {
     ctx.fillText(`Quake wave band (${recName})`, waveRect.x + 8 * dpr, waveRect.y + 13 * dpr);
     ctx.fillStyle = tk.muted;
     const infoX = Math.max(waveRect.x + 8 * dpr, waveRect.x + waveRect.w - 190 * dpr);
-    ctx.fillText(`now: ${gLast.wave || "-"} | ${gLast.ag.toFixed(2)} g`, infoX, waveRect.y + 13 * dpr);
+    const waveReading = this.showDetailedNumbers ? ` | ${gLast.ag.toFixed(2)} g` : "";
+    ctx.fillText(`now: ${gLast.wave || "-"}${waveReading}`, infoX, waveRect.y + 13 * dpr);
 
     ctx.strokeStyle = tk.line;
     for (let i = 1; i < 5; i += 1) {
@@ -8487,22 +8495,22 @@ class AfterShock {
       <div class="reportSection">
         <div class="reportVerdict ${verdictClass}">${verdict}</div>
         <div class="reportGrid">
-          <div class="reportGridItem"><span class="rLabel">Safety Factor</span><span class="rValue">${sf.toFixed(2)}</span></div>
+          <div class="reportGridItem detailed-number"><span class="rLabel">Safety Factor</span><span class="rValue">${sf.toFixed(2)}</span></div>
           <div class="reportGridItem"><span class="rLabel">Max Roof Displacement</span><span class="rValue">${roofCm.toFixed(2)} cm</span></div>
-          <div class="reportGridItem"><span class="rLabel">Max Interstory Drift</span><span class="rValue">${driftPct.toFixed(2)}%</span></div>
-          <div class="reportGridItem"><span class="rLabel">Max Base Shear</span><span class="rValue">${shearKN.toFixed(1)} kN</span></div>
-          <div class="reportGridItem"><span class="rLabel">Max Ground Acceleration</span><span class="rValue">${ag.toFixed(2)} g</span></div>
+          <div class="reportGridItem detailed-number"><span class="rLabel">Max Interstory Drift</span><span class="rValue">${driftPct.toFixed(2)}%</span></div>
+          <div class="reportGridItem detailed-number"><span class="rLabel">Max Base Shear</span><span class="rValue">${shearKN.toFixed(1)} kN</span></div>
+          <div class="reportGridItem detailed-number"><span class="rLabel">Max Ground Acceleration</span><span class="rValue">${ag.toFixed(2)} g</span></div>
           <div class="reportGridItem"><span class="rLabel">Total Damaged Members</span><span class="rValue">${this.sim.failedMembers + this.sim.failedWalls}</span></div>
-          <div class="reportGridItem ${this._riskClass("torsion")}"><span class="rLabel">Torsion Risk</span><span class="rValue">${this.sim.torsionText}</span></div>
-          <div class="reportGridItem ${this._riskClass("softStory")}"><span class="rLabel">Soft Story</span><span class="rValue">${this.sim.softStoryText}</span></div>
-          <div class="reportGridItem ${this._riskClass("wallRatio")}"><span class="rLabel">Wall Area Ratio</span><span class="rValue">${this.sim.wallRatioText}</span></div>
+          <div class="reportGridItem ${this._riskClass("torsion")}"><span class="rLabel">Torsion Risk</span><span class="rValue">${readingMarkup(this.sim.torsionText, withoutReading(this.sim.torsionText))}</span></div>
+          <div class="reportGridItem ${this._riskClass("softStory")}"><span class="rLabel">Soft Story</span><span class="rValue">${readingMarkup(this.sim.softStoryText, withoutReading(this.sim.softStoryText))}</span></div>
+          <div class="reportGridItem ${this._riskClass("wallRatio")}"><span class="rLabel">Wall Area Ratio</span><span class="rValue">${readingMarkup(this.sim.wallRatioText, wallRatioSummary(this.sim.wallRatioText))}</span></div>
         </div>
         <div class="reportDetails">
           <p><strong>Ground Motion:</strong> ${this.params?.recordModel?.name || "Synthetic"}</p>
           <p><strong>Isolator:</strong> ${this.sim.isolationText} &nbsp;|&nbsp; <strong>Defect Profile:</strong> ${this.sim.defectSummary}</p>
-          <p><strong>Weak Direction:</strong> ${this.sim.weakAxis} &nbsp;|&nbsp; <strong>Primary Cause:</strong> ${this.sim.weakReason}</p>
-          <p><strong>Resonance:</strong> ${this.sim.resonanceText}</p>
-          <p><strong>Soil Condition:</strong> ${liqText}</p>
+          <p><strong>Weak Direction:</strong> ${readingMarkup(this.sim.weakAxis, withoutReading(this.sim.weakAxis))} &nbsp;|&nbsp; <strong>Primary Cause:</strong> ${this.sim.weakReason}</p>
+          <p><strong>Resonance:</strong> ${readingMarkup(this.sim.resonanceText, withoutReading(this.sim.resonanceText))}</p>
+          <p><strong>Soil Condition:</strong> ${readingMarkup(liqText, withoutReading(liqText))}</p>
         </div>
       </div>`;
 
@@ -8515,7 +8523,7 @@ class AfterShock {
         <h4 class="reportSectionTitle">Per-Story Performance</h4>
         <table class="storyTable">
           <thead>
-            <tr><th>Story</th><th>Max Drift</th><th>Damage State</th></tr>
+            <tr><th>Story</th><th class="detailed-number">Max Drift</th><th>Damage State</th></tr>
           </thead>
           <tbody>`;
       for (let s = n - 1; s >= 0; s--) {
@@ -8523,7 +8531,7 @@ class AfterShock {
         const driftVal = (this.sim.storyMaxDrift[s] || 0) * 100;
         const dmgState = this.sim.storyDamageState[s] || "Elastic";
         const dmgClass = this._getDamageClass(dmgState);
-        html += `<tr><td>${storyLabel}</td><td>${driftVal.toFixed(3)}%</td><td class="${dmgClass}">${dmgState}</td></tr>`;
+        html += `<tr><td>${storyLabel}</td><td class="detailed-number">${driftVal.toFixed(3)}%</td><td class="${dmgClass}">${dmgState}</td></tr>`;
       }
       html += `</tbody></table></div>`;
     }
@@ -8541,7 +8549,7 @@ class AfterShock {
           <div class="timelineEvent ${sevClass}">
             <span class="tlTime">${ev.time.toFixed(1)}s</span>
             <span class="tlDot"></span>
-            <span class="tlDesc">${ev.desc}</span>
+            <span class="tlDesc">${readingMarkup(ev.desc, withoutReading(ev.desc))}</span>
           </div>`;
       }
       html += `</div></div>`;
@@ -8581,6 +8589,7 @@ class AfterShock {
         <button class="switchBtn sm reportToggleBtn" onclick="this.closest('.reportBody').classList.toggle('report-simple')">
           Simple / Detailed
         </button>
+        <label><input type="checkbox" data-detailed-numbers-toggle ${this.showDetailedNumbers ? "checked" : ""} /> Show detailed numbers</label>
       </div>`;
 
     this.ui.reportBody.innerHTML = html;
@@ -8726,5 +8735,14 @@ class AfterShock {
 
 window._rcApp = new AfterShock();
 const sequenceLab = new SequenceLab(window._rcApp);
+document.addEventListener("change", event => {
+  if (!event.target.matches("[data-detailed-numbers-toggle]")) return;
+  const shown = event.target.checked;
+  document.body.classList.toggle("show-detailed-numbers", shown);
+  window._rcApp.showDetailedNumbers = shown;
+  for (const toggle of document.querySelectorAll("[data-detailed-numbers-toggle]")) toggle.checked = shown;
+  window._rcApp.updateHUD();
+  window._rcApp.updateLiveOverlay();
+});
 document.getElementById("sequenceLabBtn").addEventListener("click", () => sequenceLab.open());
 if (new URLSearchParams(location.search).get("study") === "1") new SequenceStudy(sequenceLab).open();

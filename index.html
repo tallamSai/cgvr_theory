@@ -20,7 +20,7 @@
       and declared in style.css, so the tool needs no network at all. Every
       family stack ends in a system face as a fallback.
     -->
-    <link rel="stylesheet" href="style.css?v=local-launch-1" />
+    <link rel="stylesheet" href="style.css?v=numbers-1" />
     <link rel="stylesheet" href="research/lab.css" />
   </head>
   <body>
@@ -39,6 +39,7 @@
         </div>
         <p class="subtitle">3D structural earthquake pre-analysis for architectural pre-design.</p>
         <p class="mini">Tip: click section headers in the left panel to expand/collapse.</p>
+        <label class="checkLabel"><span>Show detailed numbers</span><input type="checkbox" data-detailed-numbers-toggle /></label>
 
         <section class="presetSection">
           <h2>Building Presets</h2>
@@ -370,18 +371,18 @@
             <div class="hud-group hud-primary">
               <p id="hudState" class="state">State: Elastic</p>
               <p id="hudPerf">Performance: Immediate occupancy</p>
-              <p id="hudSafety">Safety factor: 1.00</p>
+              <p id="hudSafety" class="detailed-number">Safety factor: 1.00</p>
             </div>
             <div class="hud-group hud-response">
               <p id="hudTime">t: 0.00 s</p>
               <p id="hudDisp">Roof displacement: 0.00 cm</p>
-              <p id="hudDrift">Instant interstory drift: 0.00%</p>
-              <p id="hudShear">Base shear: 0.0 kN</p>
-              <p id="hudAcc">Instant ground acceleration: 0.00 g</p>
+              <p id="hudDrift" class="detailed-number">Instant interstory drift: 0.00%</p>
+              <p id="hudShear" class="detailed-number">Base shear: 0.0 kN</p>
+              <p id="hudAcc" class="detailed-number">Instant ground acceleration: 0.00 g</p>
             </div>
             <div class="hud-group hud-analysis">
               <p id="hudWave">Incoming wave: -</p>
-              <p id="hudResonance">Resonance: -</p>
+              <p id="hudResonance" class="detailed-number">Resonance: -</p>
               <p id="hudWeak">Weak direction: -</p>
             </div>
             <div class="hud-group hud-risk">
@@ -453,15 +454,15 @@
           <div id="architectLine" class="verdict-badge verdict-pending">Preliminary verdict: Standby</div>
           <p id="perfLine">Performance: -</p>
           <div class="status-grid">
-            <div class="status-item">
+            <div class="status-item detailed-number">
               <span class="status-label">Safety F.</span>
               <span class="status-val" id="safetyLine">1.00</span>
             </div>
-            <div class="status-item">
+            <div class="status-item detailed-number">
               <span class="status-label">Max Drift</span>
               <span class="status-val" id="driftLine">0.00%</span>
             </div>
-            <div class="status-item">
+            <div class="status-item detailed-number">
               <span class="status-label">Damage Ratio</span>
               <span class="status-val" id="damageLine">0.00</span>
             </div>
@@ -484,11 +485,11 @@
           <h2>Instant Response</h2>
           <p id="liveTime">t: 0.00 s</p>
           <p id="liveDisp">Roof displacement: 0.00 cm</p>
-          <p id="liveDrift">Instant interstory drift: 0.00%</p>
-          <p id="liveShear">Base shear: 0.0 kN</p>
-          <p id="liveAcc">Instant ground acceleration: 0.00 g</p>
+          <p id="liveDrift" class="detailed-number">Instant interstory drift: 0.00%</p>
+          <p id="liveShear" class="detailed-number">Base shear: 0.0 kN</p>
+          <p id="liveAcc" class="detailed-number">Instant ground acceleration: 0.00 g</p>
           <p id="liveWave">Incoming wave: -</p>
-          <p id="liveResonance">Resonance: -</p>
+          <p id="liveResonance" class="detailed-number">Resonance: -</p>
           <p id="liveState">State: Elastic</p>
         </section>
 
@@ -564,7 +565,7 @@
         const link = document.getElementById("localLaunchLink");
         link.search = location.search;
       } else {
-        import("./app.js?v=lab-header-2");
+        import("./app.js?v=sequence-playback-1");
       }
     </script>
   </body>

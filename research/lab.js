@@ -39,6 +39,7 @@ const markup = `
       <button id="labExport" disabled>Export results</button>
       <details id="labViewSettings">
         <summary>Section, stereo, and feedback</summary>
+        <label><input type="checkbox" data-detailed-numbers-toggle> Show detailed numbers</label>
         <label>Clip plane <select id="labClip"><option value="none">Off</option><option value="x">Through X</option><option value="z">Through Y</option><option value="floor">Horizontal</option><option value="free">Free plane</option></select></label>
         <label>Plane offset (m) <input id="labOffset" type="range" min="-12" max="29" step="0.1" value="0"></label>
         <label>Plane heading <input id="labAngle" type="range" min="0" max="360" value="35"></label>
@@ -64,7 +65,7 @@ const markup = `
         <button id="labGhost" aria-pressed="true">Ghosts</button><button id="labField" aria-pressed="true">Damage</button>
       </nav>
       <div class="lab-comparison" id="labComparison" hidden><span>Before</span><span>After mainshock</span><span>After aftershock</span></div>
-      <p class="lab-legend" id="labLegend">Damage index · 0 to 1<span></span></p>
+      <p class="lab-legend" id="labLegend">Damage index<small class="detailed-number"> · 0 to 1</small><span></span></p>
       <pre id="labPerf" hidden></pre>
       <section id="labInspect" class="lab-inspection" hidden>
         <p>Click the view for mouse-look. Move with WASD, press F for the flashlight, or drag to look without pointer lock.</p>
@@ -80,7 +81,7 @@ const markup = `
     </div>
     <input id="labScrub" type="range" min="0" max="0" step="0.02" value="0" aria-label="Sequence time">
     <div class="lab-events" id="labMarkers"></div>
-    <p id="labDrift"></p>
+    <p id="labDrift" class="detailed-number"></p>
   </div>
 </div>`;
 
@@ -191,7 +192,8 @@ export class SequenceLab {
     this.model = model;
     this.labels = model.floorLabels || model.stories.map((_, story) => String(story + 1));
     const ui = this.ui;
-    ui.Model.textContent = model.stories.length + " floors · seed " + this.app.seedInput.value;
+    ui.Model.textContent = model.stories.length + " floors";
+    ui.Model.append(detailedText(" · seed " + this.app.seedInput.value));
     const extent = Math.ceil(Math.max(model.width, model.depth, model.stories.reduce((sum, story) => sum + story.height, 0)));
     ui.Offset.min = -extent;
     ui.Offset.max = extent;
@@ -205,8 +207,9 @@ export class SequenceLab {
     ui.Ghost.ariaPressed = ui.Field.ariaPressed = "true";
     this.view = new SequenceView(ui.Canvas, model, member => {
       ui.Pick.textContent = member.kind + (member.id ? " " + member.id : "") + " · Floor " + this.labels[member.floor]
-        + (member.vertical ? " · " + DAMAGE_STATES[damageBin(member.severity, false)] + " · Damage " + member.severity.toFixed(2)
+        + (member.vertical ? " · " + DAMAGE_STATES[damageBin(member.severity, false)]
           : " · Visual element");
+      if (member.vertical) ui.Pick.append(detailedText(" · Damage " + member.severity.toFixed(2)));
     });
     this.view.onMetrics = (render, memory) => {
       if (ui.Perf.hidden) return;
@@ -280,26 +283,44 @@ export class SequenceLab {
       };
       this.ensemble = null;
       this.worker = new Worker(new URL("../workers/sequence-worker.js", import.meta.url), { type: "module" });
+      ui.Status.textContent = "Calculating the sequence…";
       this.worker.onmessage = ({ data }) => {
         if (generation !== this.generation) return;
-        if (data.kind === "nominal") {
-          this.showNominal(data.nominal);
-          ui.Status.textContent = count ? "Running seeded ensemble and incremental scaling…" : "Sequence ready.";
-          studyInput?.onNominal?.(data.nominal);
-        } else if (data.kind === "progress") {
-          ui.Progress.value = data.complete / data.total;
-          ui.Status.textContent = data.complete + " of " + data.total + " ensemble samples";
-        } else if (data.kind === "done") {
-          this.ensemble = data.ensemble;
-          this.elapsed = data.elapsed;
-          ui.Progress.value = 1;
-          this.cancel(count ? "Ensemble ready." : "Sequence ready.");
-          this.showResults();
-          this.update();
-          studyInput?.onReady?.(this.nominal, this.ensemble);
-        } else this.cancel(data.message);
+        try {
+          if (data.kind === "nominal") {
+            this.showNominal(data.nominal);
+            if (count) ui.Status.textContent = "Comparing the runs. Press Play to preview the first result.";
+            studyInput?.onNominal?.(data.nominal);
+          } else if (data.kind === "progress") {
+            ui.Progress.value = data.complete / data.total;
+            ui.Status.textContent = data.complete + " of " + data.total + " runs complete";
+          } else if (data.kind === "done") {
+            this.ensemble = data.ensemble;
+            this.elapsed = data.elapsed;
+            ui.Progress.value = 1;
+            this.showResults();
+            this.update();
+            this.cancel(count ? "Ensemble ready." : "Sequence ready.");
+            if (!this.study && !this.playing && +ui.Scrub.value === 0
+              && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+              this.play(true);
+            }
+            studyInput?.onReady?.(this.nominal, this.ensemble);
+          } else {
+            this.cancel(data.message || "The simulation could not finish. Try running it again.");
+          }
+        } catch (error) {
+          this.cancel("Could not display the results. " + error.message);
+        }
       };
-      this.worker.onerror = event => this.cancel(event.message || "Could not start the simulation worker.");
+      this.worker.onerror = event => {
+        if (generation !== this.generation) return;
+        event.preventDefault();
+        this.cancel("Could not load the simulation. Make sure the local server is running, then refresh and try again.");
+      };
+      this.worker.onmessageerror = () => {
+        if (generation === this.generation) this.cancel("Could not read the results. Try running the test again.");
+      };
       this.worker.postMessage({ model: this.model, motions, sequence, options, count, seed });
     } catch (error) {
       if (generation === this.generation) this.cancel(error.message);
@@ -327,19 +348,23 @@ export class SequenceLab {
     if (!this.nominal || this.study) return;
     const { nominal: run, ensemble } = this;
     const { firstCrack, firstYield, collapse } = run.state.events;
-    const row = text => Object.assign(document.createElement("p"), { textContent: text });
+    const row = (text, detailed = false) => Object.assign(document.createElement("p"), {
+      textContent: text, className: detailed ? "detailed-number" : "",
+    });
+    const damage = row("Damage state: " + run.damageState);
+    damage.append(detailedText(" · Peak roof drift: " + percent(run.roofDrift)));
     const lines = [
-      row("Damage state: " + run.damageState + " · Peak roof drift: " + percent(run.roofDrift)),
-      row("Worst residual drift: " + percent(run.maxResidual) + " · Hysteretic energy: " + (run.state.energy / 1000).toFixed(1) + " kJ"),
-      row("Energy through mainshock and quiet gap: " + (run.firstState.energy / 1000).toFixed(1) + " kJ"),
+      damage,
+      row("Worst residual drift: " + percent(run.maxResidual) + " · Hysteretic energy: " + (run.state.energy / 1000).toFixed(1) + " kJ", true),
+      row("Energy through mainshock and quiet gap: " + (run.firstState.energy / 1000).toFixed(1) + " kJ", true),
       row("Re-entry heuristic for this simulated case: " + (run.state.nonconverged ? "unavailable (numerical errors)" : run.reentryHeuristic ? "lower concern" : "flagged")),
       row("First crack / yield / collapse: " + [firstCrack, firstYield, collapse]
         .map(time => time == null ? "–" : time.toFixed(2) + " s").join(" / ")),
     ];
     if (ensemble) {
       lines.push(row("Simulated collapse: " + percent(ensemble.collapse) + " · " + ensemble.invalid + " excluded for numerical failures"),
-        row("Roof drift · 16th / median / 84th: " + band(ensemble.roof)), ...ensemble.states.map(([name, p]) => row(name + " · " + percent(p))),
-        row("Peak drift by floor · 16th / median / 84th"), ...ensemble.stories.map((values, i) => row(this.labels[i] + " · " + band(values))),
+        row("Roof drift · 16th / median / 84th: " + band(ensemble.roof), true), ...ensemble.states.map(([name, p]) => row(name + " · " + percent(p))),
+        row("Peak drift by floor · 16th / median / 84th", true), ...ensemble.stories.map((values, i) => row(this.labels[i] + " · " + band(values), true)),
         row("Damage exceedance by mainshock PGA · IDA-lite"), fragilityChart(ensemble.fragility));
     }
     this.ui.Results.replaceChildren(...lines);
@@ -437,6 +462,10 @@ export class SequenceLab {
     ui.Field.ariaPressed = condition === "A" ? "false" : "true";
     this.update();
   }
+}
+
+function detailedText(text) {
+  return Object.assign(document.createElement("span"), { className: "detailed-number", textContent: text });
 }
 
 function fragilityChart(rows) {
